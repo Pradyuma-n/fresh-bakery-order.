@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Order - Fresh Bakery</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fdf6f0; margin: 0; padding: 15px; color: #333; }
+        .container { max-width: 600px; margin: auto; background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        h2 { text-align: center; color: #d35400; margin-top: 0; margin-bottom: 5px; font-size: 24px; }
+        .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 22px; }
+        .section-title { font-size: 16px; font-weight: bold; color: #d35400; border-bottom: 2px solid #fae5d3; padding-bottom: 6px; margin-top: 22px; margin-bottom: 14px; }
+        .form-group { margin-bottom: 15px; flex: 1; }
+        .row { display: flex; gap: 15px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        select, input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d5d8dc; border-radius: 8px; font-size: 14px; box-sizing: border-box; transition: border-color 0.2s; }
+        select:focus, input:focus, textarea:focus { outline: none; border-color: #e67e22; }
+        
+        /* Photo Upload Styling */
+        .photo-upload-box { border: 2px dashed #e67e22; background: #fffaf5; padding: 15px; border-radius: 10px; text-align: center; }
+        .photo-upload-box input[type="file"] { border: none; padding: 5px; background: transparent; cursor: pointer; }
+        #imagePreviewContainer { margin-top: 12px; position: relative; display: inline-block; }
+        #imagePreview { max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid #ddd; box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+        .remove-img-btn { display: block; margin: 8px auto 0; background: #e74c3c; color: white; border: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .remove-img-btn:hover { background: #c0392b; }
+        .upload-status { font-size: 13px; font-weight: bold; margin-top: 8px; }
+
+        .hidden { display: none !important; }
+        .price-tag { background: #fef9e7; border: 2px dashed #f39c12; color: #d35400; font-size: 22px; font-weight: bold; text-align: center; padding: 14px; border-radius: 10px; margin: 22px 0; }
+        .btn-submit, .btn-whatsapp, .btn-sms, .btn-copy { display: block; width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; text-align: center; cursor: pointer; text-decoration: none; margin-bottom: 10px; box-sizing: border-box; transition: opacity 0.2s; }
+        .btn-submit:hover, .btn-whatsapp:hover, .btn-sms:hover, .btn-copy:hover { opacity: 0.92; }
+        .btn-submit { background-color: #e67e22; color: white; }
+        .btn-submit:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        .btn-whatsapp { background-color: #25D366; color: white; }
+        .btn-sms { background-color: #3498db; color: white; }
+        .btn-copy { background-color: #7f8c8d; color: white; }
+        
+        .action-box { background: #f8f9f9; padding: 18px; border-radius: 10px; border: 1px solid #e5e7e9; margin-top: 22px; }
+        .action-box h3 { margin-top: 0; color: #27ae60; font-size: 18px; text-align: center; }
+        .order-preview { white-space: pre-wrap; background: #fff; padding: 12px; border: 1px solid #e5e7e9; border-radius: 8px; font-size: 14px; line-height: 1.5; margin-bottom: 15px; color: #2c3e50; }
+        @media (max-width: 500px) { .row { flex-direction: column; gap: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎂 Fresh Bakery Order</h2>
+    <p class="subtitle">Apna order select karein aur details bharein</p>
+
+    <form id="orderForm">
+        <!-- 1. CAKE SECTION -->
+        <div class="section-title">1. Cake Order</div>
+        <div class="form-group">
+            <label for="cakeFlavour">Cake Flavour &amp; Price:</label>
+            <select id="cakeFlavour">
+                <option value="None" data-half="0" data-kg="0">-- No Cake --</option>
+                <option value="Chocolate" data-half="600" data-kg="1000">Chocolate (1/2 Kg: ₹600 | ₹1000/Kg)</option>
+                <option value="Strawberry" data-half="500" data-kg="1000">Strawberry (1/2 Kg: ₹500 | ₹1000/Kg)</option>
+                <option value="Vanilla" data-half="500" data-kg="1000">Vanilla (1/2 Kg: ₹500 | ₹1000/Kg)</option>
+                <option value="Butterscotch" data-half="500" data-kg="1000">Butterscotch (1/2 Kg: ₹500 | ₹1000/Kg)</option>
+                <option value="Black Forest" data-half="0" data-kg="1200">Black Forest (Min 1 Kg | ₹1200/Kg)</option>
+                <option value="Blueberry" data-half="600" data-kg="1000">Blueberry (1/2 Kg: ₹600 | ₹1000/Kg)</option>
+                <option value="Pineapple" data-half="600" data-kg="1000">Pineapple (1/2 Kg: ₹600 | ₹1000/Kg)</option>
+            </select>
+        </div>
+
+        <div id="cakeDetails" class="hidden">
+            <div class="form-group">
+                <label for="cakeWeight">Select Cake Weight:</label>
+                <select id="cakeWeight">
+                    <option value="0.5">1/2 Kg (500g)</option>
+                    <option value="1">1 Kg</option>
+                    <option value="1.5">1.5 Kg</option>
+                    <option value="2">2 Kg</option>
+                    <option value="2.5">2.5 Kg</option>
+                    <option value="3">3 Kg</option>
+                    <option value="4">4 Kg</option>
+                    <option value="5">5 Kg</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="purpose">Purpose of Cake:</label>
+                    <select id="purpose">
+                        <option value="Birthday">Birthday</option>
+                        <option value="Anniversary">Anniversary</option>
+                        <option value="Engagement / Wedding">Engagement / Wedding</option>
+                        <option value="Baby Shower">Baby Shower</option>
+                        <option value="Farewell / Party">Farewell / Party</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cakeAge">Age (Optional):</label>
+                    <input type="number" id="cakeAge" placeholder="e.g. 21" min="1" max="120">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="nameOnCake">Name on Cake:</label>
+                <input type="text" id="nameOnCake" placeholder="e.g. Happy Birthday Rohan">
+            </div>
+
+            <div class="form-group">
+                <label for="cakeDesign">Cake Design / Theme:</label>
+                <input type="text" id="cakeDesign" placeholder="e.g. Heart shape, Photo cake, Chocolate drip">
+            </div>
+        </div>
+
+        <!-- 2. PASTRY SECTION (₹30 each) -->
+        <div class="section-title">2. Pastry Order (₹30 each)</div>
+        <div class="row">
+            <div class="form-group">
+                <label for="pastryFlavour">Pastry Flavour:</label>
+                <select id="pastryFlavour">
+                    <option value="None">-- No Pastry --</option>
+                    <option value="Chocolate">Chocolate</option>
+                    <option value="Strawberry">Strawberry</option>
+                    <option value="Vanilla">Vanilla</option>
+                    <option value="Butterscotch">Butterscotch</option>
+                    <option value="Black Forest">Black Forest</option>
+                    <option value="Blueberry">Blueberry</option>
+                    <option value="Pineapple">Pineapple</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pastryQty">Quantity (₹30/pc):</label>
+                <input type="number" id="pastryQty" value="2" min="1" max="100">
+            </div>
+        </div>
+
+        <!-- 3. DOUGHNUT & PIZZA SECTION -->
+        <div class="section-title">3. Doughnut (₹25 each) &amp; Pizza</div>
+        <div class="row">
+            <div class="form-group">
+                <label for="doughnutQty">Doughnut Quantity (₹25/pc):</label>
+                <input type="number" id="doughnutQty" value="0" min="0" max="100" placeholder="Enter quantity (e.g. 2)">
+            </div>
+            <div class="form-group">
+                <label for="pizzaQty">Standard Pizza (₹250 each):</label>
+                <select id="pizzaQty">
+                    <option value="0">0 Pizza</option>
+                    <option value="1">1 Pizza (₹250)</option>
+                    <option value="2">2 Pizzas (₹500)</option>
+                    <option value="3">3 Pizzas (₹750)</option>
+                    <option value="4">4 Pizzas (₹1000)</option>
+                    <option value="5">5 Pizzas (₹1250)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 4. CUSTOMER & DELIVERY DETAILS -->
+        <div class="section-title">4. Customer &amp; Delivery Details</div>
+        <div class="row">
+            <div class="form-group">
+                <label for="custName">Customer Name *:</label>
+                <input type="text" id="custName" required placeholder="Apna naam likhein">
+            </div>
+            <div class="form-group">
+                <label for="custPhone">Contact Number *:</label>
+                <input type="tel" id="custPhone" required placeholder="10-digit mobile number" pattern="[0-9]{10}" title="10 digit mobile number dalein">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="deliveryDate">Delivery Date *:</label>
+            <input type="date" id="deliveryDate" required>
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Remarks / Special Instructions:</label>
+            <textarea id="remarks" rows="2" placeholder="Eggless chahiye, delivery time, ya koi aur instruction..."></textarea>
+        </div>
+
+        <!-- CAKE DESIGN PHOTO UPLOAD -->
+        <div class="form-group">
+            <label for="designPhoto">📸 Upload Reference Cake Photo (Optional):</label>
+            <div class="photo-upload-box">
+                <input type="file" id="designPhoto" accept="image/*">
+                <div id="uploadStatus" class="upload-status hidden"></div>
+                <div id="imagePreviewContainer" class="hidden">
+                    <img id="imagePreview" src="" alt="Cake Design Preview">
+                    <button type="button" id="removePhotoBtn" class="remove-img-btn">❌ Remove Photo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESTIMATED TOTAL -->
+        <div class="price-tag" id="totalDisplay">
+            Total Amount: ₹0
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">✅ Confirm Order &amp; Generate Send Links</button>
+    </form>
+
+    <!-- SEND OPTIONS BOX -->
+    <div id="actionBox" class="action-box hidden">
+        <h3>🎉 Order Ready to Send!</h3>
+        <div id="orderPreview" class="order-preview"></div>
+
+        <a id="waLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">📲 Send via WhatsApp (8091664964)</a>
+        <a id="smsLink" href="#" class="btn-sms">💬 Send via SMS (8091664964)</a>
+        <button type="button" id="copyBtn" class="btn-copy">📋 Copy Order Details</button>
+    </div>
+</div>
+
+<script>
+    // Aapki ImgBB API Key set kar di gayi hai
+    const IMGBB_API_KEY = "281528a58749c21f821925b157259183";
+
+    const cakeFlavour = document.getElementById('cakeFlavour');
+    const cakeDetails = document.getElementById('cakeDetails');
+    const cakeWeight = document.getElementById('cakeWeight');
+    const pastryFlavour = document.getElementById('pastryFlavour');
+    const pastryQty = document.getElementById('pastryQty');
+    const doughnutQty = document.getElementById('doughnutQty');
+    const pizzaQty = document.getElementById('pizzaQty');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Photo Upload Elements
+    const designPhoto = document.getElementById('designPhoto');
+    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+    const imagePreview = document.getElementById('imagePreview');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    let uploadedPhotoURL = "";
+
+    // Photo select hote hi ImgBB par upload karein
+    designPhoto.addEventListener('change', async function() {
+        const file = this.files[0];
+        if (!file) return;
+
+        // Local preview dikhayein
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            imagePreview.src = e.target.result;
+            imagePreviewContainer.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+
+        // Cloud upload start
+        uploadStatus.classList.remove('hidden');
+        uploadStatus.style.color = "#e67e22";
+        uploadStatus.textContent = "⏳ Photo upload ho rahi hai, kripya intezaar karein...";
+        submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        try {
+            const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                method: "POST",
+                body: formData
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                uploadedPhotoURL = result.data.url;
+                uploadStatus.style.color = "#27ae60";
+                uploadStatus.textContent = "✅ Photo successfully uploaded! Ab order confirm karein.";
+            } else {
+                uploadedPhotoURL = "";
+                uploadStatus.style.color = "#e74c3c";
+                uploadStatus.textContent = "❌ Upload failed! Kripya dobara try karein.";
+            }
+        } catch (error) {
+            uploadedPhotoURL = "";
+            uploadStatus.style.color = "#e74c3c";
+            uploadStatus.textContent = "❌ Network error! Internet check karke dobara upload karein.";
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Remove Selected Photo
+    removePhotoBtn.addEventListener('click', function() {
+        designPhoto.value = "";
+        imagePreview.src = "";
+        uploadedPhotoURL = "";
+        imagePreviewContainer.classList.add('hidden');
+        uploadStatus.classList.add('hidden');
+    });
+
+    function calculateTotal() {
+        let total = 0;
+
+        // 1. Cake Calculation
+        const selectedCake = cakeFlavour.options[cakeFlavour.selectedIndex];
+        if (cakeFlavour.value !== "None") {
+            cakeDetails.classList.remove('hidden');
+            const halfPrice = parseFloat(selectedCake.getAttribute('data-half')) || 0;
+            const kgPrice = parseFloat(selectedCake.getAttribute('data-kg')) || 0;
+            const weight = parseFloat(cakeWeight.value);
+
+            if (cakeFlavour.value === "Black Forest" && weight === 0.5) {
+                cakeWeight.value = "1";
+                total += kgPrice * 1;
+            } else if (weight === 0.5) {
+                total += halfPrice;
+            } else {
+                total += kgPrice * weight;
+            }
+        } else {
+            cakeDetails.classList.add('hidden');
+        }
+
+        // 2. Pastry Calculation (₹30 each)
+        if (pastryFlavour.value !== "None") {
+            const pQty = parseInt(pastryQty.value) || 0;
+            total += pQty * 30;
+        }
+
+        // 3. Doughnut Calculation (₹25 each)
+        const dQty = parseInt(doughnutQty.value) || 0;
+        if (dQty > 0) {
+            total += dQty * 25;
+        }
+
+        // 4. Pizza Calculation (₹250 each)
+        const pzQty = parseInt(pizzaQty.value) || 0;
+        total += pzQty * 250;
+
+        totalDisplay.textContent = `Total Amount: ₹${total}`;
+        return total;
+    }
+
+    [cakeFlavour, cakeWeight, pastryFlavour, pastryQty, doughnutQty, pizzaQty].forEach(el => {
+        el.addEventListener('input', calculateTotal);
+        el.addEventListener('change', calculateTotal);
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const total = calculateTotal();
+        if (total === 0) {
+            alert("Kripya kam se kam ek item select karein!");
+            return;
+        }
+
+        let msg = `🎂 *NEW BAKERY ORDER* 🎂\n\n`;
+        msg += `*Name:* ${document.getElementById('custName').value}\n`;
+        msg += `*Phone:* ${document.getElementById('custPhone').value}\n`;
+        msg += `*Delivery Date:* ${document.getElementById('deliveryDate').value}\n\n`;
+        msg += `*--- ORDER DETAILS ---*\n`;
+
+        if (cakeFlavour.value !== "None") {
+            msg += `• *Cake:* ${cakeFlavour.value} (${cakeWeight.value} Kg)\n`;
+            msg += `  - Purpose: ${document.getElementById('purpose').value}\n`;
+            if (document.getElementById('cakeAge').value) msg += `  - Age: ${document.getElementById('cakeAge').value}\n`;
+            if (document.getElementById('nameOnCake').value) msg += `  - Name on Cake: ${document.getElementById('nameOnCake').value}\n`;
+            if (document.getElementById('cakeDesign').value) msg += `  - Design: ${document.getElementById('cakeDesign').value}\n`;
+        }
+
+        if (pastryFlavour.value !== "None" && pastryQty.value > 0) {
+            msg += `• *Pastry:* ${pastryFlavour.value} x ${pastryQty.value} pcs (₹${pastryQty.value * 30})\n`;
+        }
+
+        const dQty = parseInt(doughnutQty.value) || 0;
+        if (dQty > 0) {
+            msg += `• *Doughnut:* ${dQty} pcs (₹${dQty * 25})\n`;
+        }
+
+        const pzQty = parseInt(pizzaQty.value) || 0;
+        if (pzQty > 0) {
+            msg += `• *Pizza:* ${pzQty} pcs (₹${pzQty * 250})\n`;
+        }
+
+        const remarks = document.getElementById('remarks').value;
+        if (remarks) msg += `\n*Remarks:* ${remarks}\n`;
+
+        if (uploadedPhotoURL) {
+            msg += `\n📸 *Cake Design Photo:*\n${uploadedPhotoURL}\n`;
+        }
+
+        msg += `\n*TOTAL AMOUNT: ₹${total}*`;
+
+        document.getElementById('orderPreview').textContent = msg;
+        const actionBox = document.getElementById('actionBox');
+        actionBox.classList.remove('hidden');
+
+        const encodedMsg = encodeURIComponent(msg);
+        document.getElementById('waLink').href = `https://wa.me/919625542063?text=${encodedMsg}`;
+        document.getElementById('smsLink').href = `sms:9625542063?body=${encodedMsg}`;
+
+        // Smooth scroll down to send buttons
+        actionBox.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', function() {
+        const text = document.getElementById('orderPreview').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Order details copied!");
+        });
+    });
+</script>
+
+</body>
+</html>
